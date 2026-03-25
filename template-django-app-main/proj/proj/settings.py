@@ -28,12 +28,21 @@ environ.Env.read_env(os.path.join(BASE_DIR, '../.env'))
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-cm4^9$1ia-idq#7(_am3p28)bu0&v*4%ln99n!9-0y-r^#6jxz'
+SECRET_KEY = env('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = env.list('ALLOWED_HOSTS')
+
+# Security settings for production
+SECURE_SSL_REDIRECT = True
+SECURE_HSTS_SECONDS = 31536000
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SECURE_HSTS_PRELOAD = True
+SECURE_BROWSER_XSS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
 
 
 # Application definition
@@ -100,12 +109,11 @@ WSGI_APPLICATION = 'proj.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'news',
-        'USER':"postgres",
-        "PASSWORD":"2308",
-        # "HOST":"db",
-        "HOST":"db",
-        "PORT":"5432"
+        'NAME': env('DB_NAME'),
+        'USER': env('DB_USER'),
+        "PASSWORD": env('DB_PASSWORD'),
+        "HOST": env('DB_HOST'),
+        "PORT": env('DB_PORT')
     }
 }
 
@@ -150,6 +158,8 @@ STATICFILES_DIRS = [
     BASE_DIR / 'static'
 ]
 
+STATIC_ROOT = BASE_DIR / 'static'
+
 AUTH_USER_MODEL = 'users.User'
 # settings.py
 
@@ -169,6 +179,26 @@ CLOUD_PAYMENTS_PUBLIC_ID = "test_api_00000000000000000000002"
 
 # CELERY_BROKER_URL = env('CELERY_BROKER_URL')
 # CELERY_RESULT_BACKEND = env('CELERY_RESULT_BACKEND')
+
+# Logging for production
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'file': {
+            'level': 'ERROR',
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'logs/django.log',
+        },
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['file'],
+            'level': 'ERROR',
+            'propagate': True,
+        },
+    },
+}
 
 # Другие настройки (примеры)
 # CELERY_TIMEZONE = "Europe/Moscow"  # или ваш часовой пояс
