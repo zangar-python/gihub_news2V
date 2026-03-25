@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  # 1. База данных
+  db:
+    image: postgres:16-alpine
+    env_file:
+      - .env  # Docker возьмет POSTGRES_PASSWORD отсюда
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # 2. Кэш и Брокер
+  redis:
+    image: redis:7-alpine
+
+  # 3. Твой Django проект
+  web:
+    build: .
+    # command: python manage.py runserver 0.0.0.0:8000
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./proj:/app  # Твой код из папки proj попадает в /app контейнера
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - redis
+
+  # 4. Воркер Celery
+  celery_worker:
+    build: .
+    # ВНИМАНИЕ: Проверь, что папка с celery.py называется 'config'
+    command: celery -A proj worker --loglevel=info
+    volumes:
+      - ./proj:/app
+    env_file:
+      - .env
+    depends_on:
+      - redis
+      - db
+      - web
+  celery_beat:
+    build: .
+    command: celery -A proj beat --loglevel=info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    volumes:
+      - ./proj:/app
+    env_file:
+      - .env
+    depends_on:
+      - redis
+      - db
+      - web
+volumes:
+  postgres_data:

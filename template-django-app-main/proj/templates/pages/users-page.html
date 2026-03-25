@@ -1,0 +1,35 @@
+{% extends 'main/main.html' %}
+{% load static %}
+
+{% block title %}
+users page
+{% endblock %}
+
+{% block links %}
+    <link rel="stylesheet" href="{% static 'css/user/mini.css' %}">
+    <link rel="stylesheet" href="{% static 'css/user/content.css' %}">
+    
+{% endblock %}
+
+{% block content %}
+
+{% for elem in messages %}
+    <h2>{{elem}}</h2>
+    <hr>
+{% endfor %}
+
+<div class="content-grid">
+{% for elem in content %}
+    <div class="content-elem"> 
+        <h3>{{elem.title}}</h3>
+        <p>{{elem.text}}</p>
+    </div>
+{% endfor %}
+</div>
+
+<h1>{{text}}</h1>
+{% endblock %}
+
+{% block scripts %}
+    <!-- <script src="{% static 'js/user/mini.js' %}"></script> -->
+{% endblock %}

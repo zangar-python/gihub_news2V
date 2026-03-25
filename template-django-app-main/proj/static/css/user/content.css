@@ -1,0 +1,30 @@
+.content-elem {
+    background: var(--glass-bg);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 30px;
+}
+
+.content-elem:hover {
+    transform: translateY(-10px);
+    border-color: var(--primary-neon);
+    box-shadow: 0 15px 35px rgba(188, 19, 254, 0.2);
+}
+
+.content-elem h3 {
+    font-size: 1.2rem;
+    margin: 0;
+    font-weight: 500;
+    line-height: 1.4;
+    transition: 0.3s;
+}

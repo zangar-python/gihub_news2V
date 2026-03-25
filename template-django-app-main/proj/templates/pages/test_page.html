@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Оплата заказа</title>
+    <script src="https://widget.cloudpayments.ru/bundles/cloudpayments.js"></script>
+</head>
+
+<body>
+    <h1>Заказ №23</h1>
+    <p>Сумма: 23.0 RUB</p>
+    <button id="payButton">Оплатить</button>
+
+    <script>
+        const widget = new cp.CloudPayments();
+        const launchWidget = () => {
+            const intentParams = {
+                publicTerminalId: "test_api_00000000000000000000002",
+                amount: parseFloat("23.00"),
+                currency: "RUB",
+                description: "description",
+                externalId: "external id",
+                paymentSchema: "Single",
+                emailBehavior: "Optional",  // или "Required", "Hidden"
+                receiptEmail: "zangar12334@gmail.com",
+                // другие параметры (userInfo, metadata, etc.)
+            };
+            widget.oncomplete = (result) => {
+                if (result.status === 'success') {
+                    // Здесь можно перенаправить на страницу успеха
+                    //window.location.href = "/payment/success/";
+                    console.log("Вы оплатили")
+                } else {
+                    // Платеж не удался
+                    console.log(result);
+                    alert('Ошибка оплаты: ' + result.message);
+                }
+            };
+            widget.oncomplete = async (result) => {
+                if (result.status === 'success') {
+                    try {
+                        const response = await fetch('/api/payment/confirm/', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                transactionId: result.transactionId,
+                                externalId: intentParams.externalId,
+                                amount: intentParams.amount,
+                            })
+                        });
+
+                        const data = await response.json();
+
+                        if (data.success) {
+                            window.location.href = '/payment/success/';
+                        }
+                    } catch (e) {
+                        console.error('Ошибка подтверждения:', e);
+                    }
+                } else {
+                    alert('Ошибка оплаты: ' + result.message);
+                }
+            };
+            widget.start(intentParams);
+        };
+        document.getElementById('payButton').addEventListener('click', launchWidget);
+    </script>
+</body>
+
+</html>

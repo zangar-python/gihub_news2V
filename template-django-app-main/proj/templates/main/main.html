@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %} Main {% endblock %}</title>
+    <script src="{% static 'js/htmx.min.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'css/global.css' %}">
+    {% block links %}
+    {% endblock %}
+</head>
+<body>
+    <div class="bg-glow"></div>
+    {% block nav %}
+        <nav class="main-nav">
+
+            {% if user.username %}
+                {% if user.is_superuser %}
+                    <a href="/parse/">парсит новости</a>
+                    <a href="/del/">Очистка старых новостей</a>
+                {% endif %}
+                <a href="/users/logout/">logout</a>
+                <a href="/sub/">Платный контент</a>
+            {% else %}
+                <a href="/users/login/">login</a>
+                <a href="/users/register/">register</a>
+            {% endif %}
+            <a href="/users/">users page</a>
+            <a href="/">main</a>
+            
+            
+            
+        </nav>
+    {% endblock %}
+
+
+    <!-- Добавлен основной контейнер для контента -->
+    <main class="main-content">
+        {% block content %}
+
+
+            {% if messages %}
+                <ul class="messages">
+                    {% for message in messages %}
+                        <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+
+            {% if not news %}
+                <h1 class="no-news">Новостей нету!</h1>
+            {% endif %}
+            <!-- Карточки новостей обёрнуты в контейнер с классом news-grid -->
+            <div class="news-grid">
+                {% for i in news %}
+                    <article class="news-card">
+                        {% if i.img_url %}
+                            <div class="news-card__image">
+                                <img src="{{i.img_url}}" width="200" height="200" alt="">
+                            </div>
+                        {% endif %}
+                        <div class="news-card__content">
+                            <a href="{{i.link}}" class="news-card__link">
+                                <h2 class="news-card__title">{{i.title}}</h2>
+                            </a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endblock %}
+    </main>
+
+    
+
+    {% block scripts %}
+    {% endblock %}
+</body>
+</html>
